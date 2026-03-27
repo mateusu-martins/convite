@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Convite Especial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html, body {
+        height: 100%;
+        overflow: hidden;
+        background: #f4ede4;
+        font-family: "Nunito", sans-serif;
+        color: #3d2b1f;
+      }
+
+      /* Cada tela ocupa a tela toda, escondida por padrão */
+      .screen {
+        display: none;
+        position: fixed;
+        inset: 0;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 1.5rem;
+        text-align: center;
+        background: #f4ede4;
+        overflow-y: auto;
+      }
+
+      .screen.ativa {
+        display: flex;
+        animation: entrar 0.55s cubic-bezier(0.22,1,0.36,1) both;
+      }
+
+      @keyframes entrar {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes sair {
+        to { opacity: 0; transform: translateY(-12px); }
+      }
+
+      .parte { width: min(100%, 480px); display: flex; flex-direction: column; align-items: center; margin: auto; padding: 2rem 0; }
+      .parte.sumindo { animation: sair 0.28s ease forwards; }
+      .parte.escondido { display: none; }
+      .parte.aparecendo { animation: entrar 0.5s cubic-bezier(0.22,1,0.36,1) both; }
+
+      /* Foto */
+      .foto {
+        width: clamp(7rem, 22vw, 11rem);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-bottom: 1.8rem;
+        box-shadow: 0 12px 40px rgba(61,43,31,0.14);
+      }
+      .foto img { width: 100%; height: 100%; object-fit: cover; }
+
+      /* Texto */
+      .pergunta {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 700;
+        font-size: clamp(3rem, 10vw, 5.5rem);
+        line-height: 1;
+      }
+
+      .reacao {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 700;
+        font-size: clamp(2.2rem, 7vw, 4.2rem);
+        line-height: 1.15;
+      }
+
+      .dica {
+        margin-top: 0.8rem;
+        color: #9b7e6e;
+        font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+        line-height: 1.6;
+      }
+
+      /* Botões */
+      .btns { display: flex; gap: 0.8rem; margin-top: 2rem; flex-wrap: wrap; justify-content: center; }
+
+      .btn {
+        border: none;
+        border-radius: 999px;
+        padding: 0.85rem 2.2rem;
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: 0.95rem;
+        cursor: pointer;
+        letter-spacing: 0.04em;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn:active { transform: scale(0.97); }
+
+      .btn-escuro { background: #8c5e3c; color: #fdf6ef; box-shadow: 0 10px 28px rgba(140,94,60,0.28); }
+      .btn-escuro:hover { background: #7a5134; }
+      .btn-claro { background: #e8d5c4; color: #7a5134; }
+      .btn-claro:hover { background: #dbc4af; }
+
+      /* Meme Genji */
+      .meme {
+        width: min(100%, 22rem);
+        border-radius: 24px;
+        background: #1a2433;
+        padding: 1.2rem 1.2rem 1.4rem;
+        box-shadow: 0 20px 50px rgba(16,20,29,0.32);
+        margin-bottom: 0.5rem;
+      }
+      .genji-foto {
+        width: min(100%, 13rem);
+        aspect-ratio: 1;
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 0 auto 1rem;
+        box-shadow: 0 0 0 6px rgba(87,120,160,0.3), 0 0 30px rgba(86,219,255,0.2);
+      }
+      .genji-foto img { width: 100%; height: 100%; object-fit: cover; }
+      .i-need {
+        color: #e8f4ff;
+        font-weight: 800;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        animation: pulsar 1.8s ease-in-out infinite;
+      }
+      @keyframes pulsar {
+        0%,100% { opacity:1; transform:scale(1); }
+        50% { opacity:0.85; transform:scale(1.02); }
+      }
+
+      /* Convite */
+      .foto-convite {
+        width: min(100%, 340px);
+        border-radius: 18px;
+        overflow: hidden;
+        margin-top: 1.6rem;
+        box-shadow: 0 16px 48px rgba(61,43,31,0.16);
+      }
+      .foto-convite img { display: block; width: 100%; }
+
+      .obrigado {
+        margin-top: 1.4rem;
+        max-width: 26rem;
+        color: #9b7e6e;
+        font-size: 1rem;
+        line-height: 1.7;
+        animation: entrar 0.5s ease both;
+      }
+
+      /* Botão não que foge */
+      #btn-nao { position: relative; transition: transform 0.2s ease, opacity 0.5s ease; }
+
+      @media (max-width: 540px) {
+        .btns { flex-direction: column; width: 100%; }
+        .btn { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Tela 1: vc é um cachorro? -->
+    <section class="screen ativa" id="s1">
+      <div class="parte" id="q1">
+        <div class="foto">
+          <img src="./cachorro caramelo.webp" alt="Cachorro caramelo" />
+        </div>
+        <p class="pergunta">vc e um cachorro?</p>
+        <p class="dica">Responde ai pra eu ver um negocio.</p>
+        <div class="btns">
+          <button class="btn btn-escuro" onclick="responder('q1','r1')">Sim</button>
+          <button class="btn btn-claro"  onclick="responder('q1','r1')">Nao</button>
+        </div>
+      </div>
+      <div class="parte escondido" id="r1">
+        <p class="reacao">que cachorro oq,<br>n sou cachorro nao.</p>
+        <div class="btns">
+          <button class="btn btn-escuro" onclick="avancar('s1','s2')">Proximo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela 2: vc precisa de cura? -->
+    <section class="screen" id="s2">
+      <div class="parte" id="q2">
+        <p class="pergunta">vc precisa<br>de cura?</p>
+        <p class="dica">Pensa bem antes de responder.</p>
+        <div class="btns">
+          <button class="btn btn-escuro" onclick="responder('q2','r2')">Sim</button>
+          <button class="btn btn-claro"  onclick="responder('q2','r2')">Nao</button>
+        </div>
+      </div>
+      <div class="parte escondido" id="r2">
+        <div class="meme">
+          <div class="genji-foto">
+            <img src="./genji.jpg" alt="Genji" />
+          </div>
+          <p class="i-need">I NEED HEALING</p>
+        </div>
+        <div class="btns">
+          <button class="btn btn-escuro" onclick="avancar('s2','s3')">Proximo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela 3: Convite -->
+    <section class="screen" id="s3">
+      <div class="parte" id="q3">
+        <p class="pergunta">Aceita ser<br>meu padrinho?</p>
+        <p class="dica">Agora falando serio: queria muito dividir esse momento com voce.</p>
+        <div class="foto-convite">
+          <img src="./convite.jpg" alt="Convite de casamento" />
+        </div>
+        <div class="btns">
+          <button class="btn btn-escuro" id="btn-sim">Responda abrindo um chamado</button>
+          <button class="btn btn-claro"  id="btn-nao">Nao</button>
+        </div>
+        <p class="obrigado" id="obrigado" hidden>
+          Sabia que podia contar com voce. Vai ser uma honra ter voce do meu lado nesse dia.
+        </p>
+      </div>
+    </section>
+
+    <script>
+      function responder(perguntaId, reacaoId) {
+        const p = document.getElementById(perguntaId);
+        const r = document.getElementById(reacaoId);
+        p.classList.add('sumindo');
+        setTimeout(() => {
+          p.classList.add('escondido');
+          r.classList.remove('escondido');
+          r.classList.add('aparecendo');
+        }, 280);
+      }
+
+      function avancar(atualId, proximoId) {
+        const atual  = document.getElementById(atualId);
+        const proximo = document.getElementById(proximoId);
+        atual.classList.remove('ativa');
+        proximo.classList.add('ativa');
+      }
+
+      // Botão sim
+      document.getElementById('btn-sim').addEventListener('click', () => {
+        const ob = document.getElementById('obrigado');
+        ob.hidden = false;
+      });
+
+      // Botão não — foge
+      const btnNao = document.getElementById('btn-nao');
+      let fugas = 0;
+
+      function fugir(e) {
+        fugas++;
+        const container = btnNao.closest('.parte');
+        const cr = container.getBoundingClientRect();
+        const br = btnNao.getBoundingClientRect();
+        const cx = br.left + br.width / 2;
+        const cy = br.top  + br.height / 2;
+        const mx = e.clientX || cx;
+        const my = e.clientY || cy;
+        const dx = cx - mx;
+        const dy = cy - my;
+        const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+
+        let nl = btnNao.offsetLeft + (dx/dist)*150;
+        let nt = btnNao.offsetTop  + (dy/dist)*150;
+        nl = Math.max(0, Math.min(nl, cr.width  - br.width));
+        nt = Math.max(0, Math.min(nt, cr.height - br.height));
+
+        btnNao.style.position = 'absolute';
+        btnNao.style.left = nl + 'px';
+        btnNao.style.top  = nt + 'px';
+
+        if (fugas >= 3) btnNao.textContent = 'Para de tentar';
+        if (fugas >= 6) { btnNao.style.opacity = '0'; btnNao.style.pointerEvents = 'none'; }
+      }
+
+      btnNao.addEventListener('mouseenter', fugir);
+      btnNao.addEventListener('click', fugir);
+    </script>
+  </body>
+</html>
